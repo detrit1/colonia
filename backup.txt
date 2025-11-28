@@ -1,0 +1,207 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{indentfirst}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+
+\title{\textbf{Otimização de Rotas usando Ant Colony System (ACS)}}
+
+\author{Luiz Eduardo André da Mota\textsuperscript{1}, Pedro Henrique Stachuka Passos\textsuperscript{1}}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\textsuperscript{1}Departamento de Computação – Universidade Estadual do Centro-Oeste (Unicentro)\\
+Guarapuava – PR – Brasil\\[6pt]
+\texttt{\{luiseduardo.le4160,pedrohstachukap\}@gmail.com}
+\end{center}
+
+\vspace{0.5cm}
+
+\noindent\textbf{Abstract.} This paper presents the implementation of an Ant Colony System (ACS)
+algorithm applied to the problem of route optimization between cities.
+The developed system simulates cooperative behavior among artificial ants,
+which construct complete tours based on probabilistic decisions influenced by
+pheromone trails and intercity distances.
+Different algorithmic parameters, including pheromone decay, number of ants,
+and number of iterations, were tested.
+The results demonstrate the effectiveness of ACS in finding optimized routes,
+showing consistent improvement in path quality along iterations.
+This work reinforces the applicability of swarm intelligence methods
+to real-world combinatorial optimization problems.
+
+\vspace{0.5cm}
+
+\noindent\textbf{Resumo.} Esse trabalho apresenta a implementação de um Algoritmo de Sistema de Colônia
+de Formigas (ACS) aplicado ao problema de otimização de rotas entre cidades.
+O sistema desenvolvido simula o comportamento cooperativo de formigas artificiais,
+que constroem rotas completas com base em decisões probabilísticas influenciadas
+por trilhas de feromônio e distâncias entre cidades.
+Foram testados diferentes parâmetros do algoritmo, incluindo taxa de evaporação
+de feromônios, quantidade de formigas e número de iterações.
+Os resultados demonstram a eficácia do ACS em encontrar rotas otimizadas,
+com melhoria consistente da qualidade das soluções ao longo das iterações.
+O trabalho reforça a aplicabilidade de métodos de inteligência de enxames
+em problemas reais de otimização combinatorial.
+
+\section{Introdução}
+
+O problema de otimização de rotas é um dos desafios mais estudados na área de
+pesquisa operacional e inteligência artificial, sendo classicamente modelado como
+o Problema do Caixeiro Viajante (TSP).
+Esse tipo de problema busca encontrar a menor rota que visita todas as cidades
+uma única vez e retorna ao ponto inicial.
+Por ser um problema NP-difícil, técnicas aproximadas como heurísticas e
+meta-heurísticas têm papel fundamental na obtenção de boas soluções em
+tempo viável.
+
+Dentre as meta-heurísticas inspiradas na natureza, os algoritmos de colônia de
+formigas se destacam pela eficiência e simplicidade.
+O Ant Colony System (ACS), uma das variantes mais eficazes dessa família,
+baseia-se em observações do comportamento real das formigas, que depositam
+feromônios ao percorrerem caminhos, permitindo que soluções promissoras
+se tornem mais prováveis de serem seguidas pelas demais formigas.
+
+Neste trabalho, implementamos o ACS em Python com base em uma matriz de
+distâncias entre cidades gerada aleatoriamente.
+O objetivo é analisar o desempenho do algoritmo na construção de rotas
+minimizando a distância total percorrida.
+
+\section{Desenvolvimento}
+
+\subsection{Representação do Problema}
+
+O problema é modelado por uma matriz de distâncias $D$, onde cada entrada
+$D_{ij}$ representa a distância entre as cidades $i$ e $j$.
+Cada formiga constrói uma rota iniciando em um nó aleatório e escolhendo
+iterativamente o próximo nó de acordo com uma probabilidade baseada em feromônios
+e distâncias.
+
+Também é mantida uma matriz de feromônios $\tau$, inicialmente uniforme, que é
+atualizada com base nas rotas encontradas pelas formigas a cada iteração.
+
+\subsection{Probabilidade de Escolha}
+
+A escolha do próximo nó segue a equação:
+
+\[
+P_{ij} = \frac{\tau_{ij}^\alpha}{D_{ij}}
+\Bigg/
+\sum_{k \in U} \frac{\tau_{ik}^\alpha}{D_{ik}}
+\]
+
+onde:
+
+\begin{itemize}
+\item $\tau_{ij}$ – nível de feromônio na aresta $(i,j)$;
+\item $D_{ij}$ – distância entre as cidades;
+\item $\alpha$ – peso do feromônio;
+\item $U$ – conjunto de cidades ainda não visitadas.
+\end{itemize}
+
+A cada passo, a formiga escolhe um nó proporcionalmente a $P_{ij}$.
+
+\subsection{Atualização de Feromônios}
+
+Ao final de cada iteração, aplica-se evaporação global:
+
+\[
+\tau_{ij} \leftarrow (1 - \rho) \tau_{ij}
+\]
+
+e depósito proporcional ao inverso da distância total da formiga:
+
+\[
+\tau_{ij} \leftarrow \tau_{ij} + \frac{\alpha}{L}
+\]
+
+Somente as arestas utilizadas por cada formiga recebem atualização positiva.
+
+\subsection{Parâmetros Utilizados}
+
+Os principais parâmetros do ACS implementado foram:
+
+\begin{itemize}
+\item Número de formigas: 10;
+\item Número de iterações: 30;
+\item Taxa de evaporação: $\rho = 0.5$;
+\item Intensidade do feromônio: $\alpha = 1.0$;
+\item Quantidade de cidades: 20.
+\end{itemize}
+
+\section{Resultados}
+
+O algoritmo foi executado com uma matriz de distâncias gerada aleatoriamente
+com valores entre 1 e 100.
+Ao longo das iterações, observou-se queda significativa da distância total
+da melhor rota encontrada.
+
+A Tabela \ref{tab:resultados} apresenta um resumo dos experimentos.
+
+\begin{table}[h!]
+\centering
+\caption{Resultados obtidos ao longo da execução do ACS.}
+\label{tab:resultados}
+\begin{tabular}{c|c|c}
+\hline
+\textbf{Iteração} & \textbf{Melhor Distância} & \textbf{Observações} \\
+\hline
+1 & 381 & Início da convergência \\
+10 & 161 & Melhorias consistentes \\
+20 & 130 & Estabilização parcial \\
+30 & 130 & Convergência final \\
+\hline
+\end{tabular}
+\end{table}
+
+Os gráficos de evolução da distância ao longo das iterações mostraram um padrão
+decrescente, indicando a aprendizagem coletiva do sistema de formigas.
+
+Adicionalmente, a melhor rota final foi visualizada graficamente através de
+coordenadas aleatórias associadas a cada cidade, permitindo inspeção visual
+da solução obtida.
+
+\section{Conclusão}
+
+A implementação do Sistema de Colônia de Formigas (ACS) demonstrou resultados
+expressivos na otimização de rotas, apresentando convergência estável e
+melhoria progressiva das soluções ao longo das iterações.
+O modelo permitiu entender na prática como o comportamento coletivo e emergente
+das formigas artificiais auxilia na exploração eficiente do espaço de busca.
+
+O processo de desenvolvimento também ressaltou a importância dos parâmetros do
+ACS, especialmente a taxa de evaporação e a intensidade do feromônio.
+A experimentação evidenciou que taxas equilibradas permitem um bom compromisso
+entre exploração e intensificação.
+
+Como trabalhos futuros, propõe-se:
+\begin{itemize}
+\item empregar dados reais de distâncias geográficas,
+\item comparar o ACS com outras variantes como ACO clássico e Max–Min ACO,
+\item aplicar restrições adicionais, como janelas de tempo ou capacidades.
+\end{itemize}
+
+O trabalho reforça o potencial da inteligência de enxames para resolver
+problemas complexos de otimização combinatorial.
+
+\section*{Referências}
+
+DORIGO, M.; GAMBARDELLA, L. M. Ant colony system: a cooperative learning
+approach to the traveling salesman problem. \textit{IEEE Transactions on Evolutionary
+Computation}, 1997.
+
+PYTHON SOFTWARE FOUNDATION. \textit{Python Language Reference}, version 3.13.
+
+HARRIS, C. R. et al. Array programming with NumPy. \textit{Nature}, 2020.
+
+MCKINNEY, W. Data Structures for Statistical Computing in Python.
+\textit{SciPy Conference}, 2010.
+
+\end{document}
